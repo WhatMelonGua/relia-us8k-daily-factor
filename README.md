@@ -39,8 +39,8 @@ pip install -r requirements.txt          # or: conda env create -f environment.y
 ```
 
 `torch` is only needed for the FinBERT experiments, which do **not** contribute to the shipped
-factor; the factor itself needs `pandas`, `numpy`, `lightgbm`, `scikit-learn` and
-`scikit-learn`-adjacent nothing else. See `requirements.txt` for the CUDA wheel note.
+factor. The factor itself needs only `pandas`, `numpy`, `lightgbm` and `scikit-learn`. See
+`requirements.txt` for the CUDA wheel note if you do want to rerun the text work.
 
 ## What is deliberately not in this repository
 
