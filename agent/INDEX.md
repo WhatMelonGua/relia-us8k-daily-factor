@@ -23,6 +23,8 @@
 |---|---|---|---|
 | `raw/` | 官方数据包，**只读**，`score.py` 一字节不改 | 比赛方 | ✗ |
 | `src/preprocess/` | 预处理源码：日历、解析、价格、特征、标签 | 我们 | ✓ |
+| `src/preprocess/features/` | 事件特征：`tone.py`（FinBERT）已落地；items/numbers/reaction/slow 待做 | 我们 | ✓ |
+| `src/preprocess/cache.py` | 昂贵缓存的清单与校验（params hash + commit + sha256） | 我们 | ✓ |
 | `src/model/` | 模型源码：拟合、预测、三层合成 | 我们 | ✓ |
 | `src/score/` | 评分源码：包官方 score.py、分段、拒绝 2026 | 我们 | ✓ |
 | `data/{interim,processed,cache}/` | 预处理数据，全部可重建 | 流水线 | ✗ |
@@ -63,5 +65,5 @@
 
 ## 阶段
 
-当前：**phase-0 地基**（结构、数据、价格、日历已通；还没有文本特征）。
+当前：**phase-1 信号体检**（地基已通、FinBERT 编码已缓存；还没有最终因子）。
 详见 `STATE.md`。
