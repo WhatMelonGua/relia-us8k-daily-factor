@@ -1,0 +1,26 @@
+# trial 0007 配置
+
+protocol: 2024 训 / 2025 判（2025 按规则属训练期，但只做内部留出，防自欺）
+controls: 每个阶段都配一个「打乱标签」的对照，用来标定噪声地板
+
+S0 kernel
+  cell      = primary_item × reaction 三分位（分位点在 2024 上取）
+  CAR       = 从 session 起 1..20 个 session 的累计板块内超额收益
+  估计      = 先按天取均值（day-clustered），再跨天平均；SE 用天间标准差
+  δ         = 相邻 horizon 的差分
+  门槛      = 至少一个 cell 在 2024 上 |t| > 2，且 2025 同号
+
+S1 projection
+  输入      = FinBERT 768 维（已缓存），按 2024 均值/方差标准化
+  降维      = PCA(k), k ∈ {4, 8, 16, 32}
+  回归      = Ridge(alpha), alpha ∈ {10, 100, 1e3, 1e4}，用 2024 四等分季度做 CV
+  预测      = 2024 用 out-of-fold，2025 用全 2024 拟合
+  门槛      = 2025 事件 IC 比打乱对照高 0.01
+
+S2 GBM
+  features  = 10 个 item 哑变量 + n_items + is_amendment + is_exhibit + log_chars
+              + p_pos/p_neg/p_neu + reaction + abs_reaction + days_since_prev + proj
+  参数      = num_leaves 7, max_depth 3, min_data_in_leaf 500, lr 0.02,
+              lambda_l2 10, 200 轮（不用 2025 早停）
+  消融      = 去掉 reaction / abs_reaction 的「纯文本」版本，判断增量是否只是价格反转
+  部署形态  = 事件日打分（零填充全集）／按 5、21 日半衰期衰减

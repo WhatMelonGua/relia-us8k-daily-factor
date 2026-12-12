@@ -1,0 +1,221 @@
+{
+  "s0": {
+    "ic_2024": 0.0295,
+    "ic_2025": 9e-05,
+    "n_cells": 16,
+    "n_strong": 7,
+    "curves": [
+      {
+        "item": "5.02",
+        "bucket": 2,
+        "events": 275,
+        "days": 165,
+        "peak_h": 2,
+        "peak_car_pct": -0.6273,
+        "peak_t": -4.41
+      },
+      {
+        "item": "8.01",
+        "bucket": 1,
+        "events": 524,
+        "days": 225,
+        "peak_h": 20,
+        "peak_car_pct": -0.7485,
+        "peak_t": -3.03
+      },
+      {
+        "item": "7.01",
+        "bucket": 0,
+        "events": 207,
+        "days": 124,
+        "peak_h": 13,
+        "peak_car_pct": -1.4553,
+        "peak_t": -2.85
+      },
+      {
+        "item": "7.01",
+        "bucket": 2,
+        "events": 220,
+        "days": 131,
+        "peak_h": 19,
+        "peak_car_pct": 1.2165,
+        "peak_t": 2.77
+      },
+      {
+        "item": "8.01",
+        "bucket": 2,
+        "events": 281,
+        "days": 160,
+        "peak_h": 10,
+        "peak_car_pct": -1.0105,
+        "peak_t": -2.71
+      },
+      {
+        "item": "5.02",
+        "bucket": 0,
+        "events": 334,
+        "days": 177,
+        "peak_h": 18,
+        "peak_car_pct": -1.1347,
+        "peak_t": -2.48
+      },
+      {
+        "item": "2.02",
+        "bucket": 1,
+        "events": 233,
+        "days": 98,
+        "peak_h": 18,
+        "peak_car_pct": -1.0772,
+        "peak_t": -2.4
+      },
+      {
+        "item": "2.02",
+        "bucket": 2,
+        "events": 944,
+        "days": 172,
+        "peak_h": 8,
+        "peak_car_pct": 0.3861,
+        "peak_t": 1.6
+      },
+      {
+        "item": "8.01",
+        "bucket": 0,
+        "events": 301,
+        "days": 161,
+        "peak_h": 20,
+        "peak_car_pct": -0.6088,
+        "peak_t": -1.45
+      },
+      {
+        "item": "1.01",
+        "bucket": 2,
+        "events": 163,
+        "days": 121,
+        "peak_h": 4,
+        "peak_car_pct": -0.5172,
+        "peak_t": -1.37
+      },
+      {
+        "item": "1.01",
+        "bucket": 1,
+        "events": 252,
+        "days": 159,
+        "peak_h": 8,
+        "peak_car_pct": -0.4279,
+        "peak_t": -1.2
+      },
+      {
+        "item": "2.02",
+        "bucket": 0,
+        "events": 883,
+        "days": 162,
+        "peak_h": 17,
+        "peak_car_pct": -0.3437,
+        "peak_t": -0.96
+      },
+      {
+        "item": "1.01",
+        "bucket": 0,
+        "events": 177,
+        "days": 124,
+        "peak_h": 14,
+        "peak_car_pct": -0.5656,
+        "peak_t": -0.87
+      },
+      {
+        "item": "5.07",
+        "bucket": 1,
+        "events": 165,
+        "days": 73,
+        "peak_h": 18,
+        "peak_car_pct": 0.4389,
+        "peak_t": 0.76
+      },
+      {
+        "item": "5.02",
+        "bucket": 1,
+        "events": 500,
+        "days": 208,
+        "peak_h": 18,
+        "peak_car_pct": -0.2233,
+        "peak_t": -0.72
+      },
+      {
+        "item": "7.01",
+        "bucket": 1,
+        "events": 261,
+        "days": 158,
+        "peak_h": 20,
+        "peak_car_pct": 0.255,
+        "peak_t": 0.64
+      }
+    ]
+  },
+  "s1": {
+    "chosen": {
+      "components": 4,
+      "alpha": 10000.0,
+      "mse": 0.00032148445756473775
+    },
+    "ic_2024_oof": {
+      "ic": 0.01504,
+      "t": 1.05,
+      "days": 241
+    },
+    "ic_2025": {
+      "ic": 0.0325,
+      "t": 2.3,
+      "days": 243
+    },
+    "floor_2025": {
+      "ic": 0.01128,
+      "t": 0.74,
+      "days": 243
+    },
+    "dense_2025": 0.00526
+  },
+  "s2": {
+    "full": {
+      "ic_2025": {
+        "ic": 0.04774,
+        "t": 3.0,
+        "days": 243
+      },
+      "dense_2025": 0.008,
+      "decay5_2025": -0.00283,
+      "decay21_2025": -0.00451
+    },
+    "text_only": {
+      "ic_2025": {
+        "ic": 0.03922,
+        "t": 2.63,
+        "days": 243
+      },
+      "dense_2025": 0.00224,
+      "decay5_2025": 0.0023,
+      "decay21_2025": 0.00016
+    },
+    "floor": {
+      "ic_2025": {
+        "ic": -0.01138,
+        "t": -0.75,
+        "days": 243
+      },
+      "dense_2025": 0.00118,
+      "decay5_2025": 0.00408,
+      "decay21_2025": 0.0012
+    },
+    "importance": {
+      "reaction": 0.1805396339041181,
+      "abs_reaction": 0.14855526760220528,
+      "days_since_prev": 0.13189161047921516,
+      "log_chars": 0.13114172793575563,
+      "proj": 0.11686195200309157,
+      "p_pos": 0.10659120313357562,
+      "p_neg": 0.09345040621701628,
+      "p_neu": 0.055567943752976134,
+      "n_items": 0.01809268310898915,
+      "item_2.02": 0.015095659764483571
+    }
+  }
+}
