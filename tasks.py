@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("verify", help="rebuild and byte-compare")
     p.add_argument("--factor", default="output/factor_train.csv")
-    p.add_argument("--config", default="configs/base.yaml")
+    p.add_argument("--config", default="configs/final.yaml")
     p.add_argument("--period", default="train")
     p.set_defaults(func=cmd_verify)
 

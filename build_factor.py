@@ -22,7 +22,7 @@ from src import guard
 from src.model import factor as factor_model
 from src.preprocess import labels, prices
 
-DEFAULT_CONFIG = "configs/base.yaml"
+DEFAULT_CONFIG = "configs/final.yaml"
 OUTPUTS = {"train": "output/factor_train.csv", "test": "output/factor.csv"}
 
 
