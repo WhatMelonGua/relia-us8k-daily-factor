@@ -67,26 +67,12 @@
 python -m unittest discover -s tests -t .      # 行为护栏
 python tasks.py verify                          # 产物能否逐字节重建
 python tasks.py trials-index                    # 账本是否与 status.json 一致
-python -c "import pathlib,subprocess; ..."      # 见下：编码自查
+python tasks.py memory-check                    # 记忆文件有没有被 shell 往返毁掉（P-18）
 ```
 
-**编码自查**（P-18 的教训：中文被 shell 往返毁掉后，测试发现不了）：
-
-```bash
-python -c "
-import re
-from pathlib import Path
-code = re.compile(r'\`[^\`]*\`')          # 行内代码是文档，不是数据
-bad = []
-for p in Path('agent').rglob('*.md'):
-    text = code.sub('', p.read_text(encoding='utf-8'))
-    if any(m in text for m in ['\u9225', '\u951b', '\u6d93']):
-        bad.append(str(p))
-print('mojibake:', bad or 'none')"
-```
-
-预期输出 `mojibake: none`。注意它会先剥掉行内代码——`PITFALLS.md` 的 P-18 里有一条
-**故意保留的坏样本**（写在反引号里），如果不剥就会误报。**检查本身也要能通过自己的检查。**
+预期最后一条输出 `OK   N agent file(s) clean`。它会先剥掉行内代码——`PITFALLS.md` 的 P-18 里有一条
+**故意保留的坏样本**（写在反引号里），不剥就会误报。**检查本身也要能通过自己的检查**，
+所以它是一条 `tasks.py` 子命令，而不是文档里的一段多行 shell 单行命令（后者会被 PowerShell 的反引号转义毁掉）。
 
 ## 6. 不要做的事
 

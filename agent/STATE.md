@@ -69,3 +69,5 @@
 
 - Yahoo `adjclose` ≠ 官方 Tiingo 复权价，本地 IC 与官方会有小幅差异，write-up 里要声明。
 - 2026 一次都没跑过（正确状态）。跑之前必须 `DECISIONS.md` 追加 ADR。
+
+

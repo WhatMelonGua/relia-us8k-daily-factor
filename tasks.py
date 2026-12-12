@@ -1,4 +1,4 @@
-﻿"""Repo chores.  Run ``python tasks.py -h``.
+"""Repo chores.  Run ``python tasks.py -h``.
 
     python tasks.py trials-index     regenerate trials/INDEX.md
     python tasks.py check            validate a factor.csv against the rules
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import re
 import shutil
 import subprocess
 import sys
@@ -167,12 +168,41 @@ def cmd_submission(args) -> int:
     return 0
 
 
+def cmd_memory_check(_args) -> int:
+    """Scan agent/*.md for shell-round-trip damage (PITFALLS P-18).
+
+    Inline code spans are stripped before scanning: PITFALLS keeps one deliberately
+    mangled sample as documentation, and a check that cannot pass itself is not a check.
+    """
+    code_span = re.compile(r"`[^`]*`")
+    marks = ("\u9225", "\u951b", "\u6d93", "\u9365", "\u93c8")
+    paths = sorted(Path("agent").glob("*.md"))
+    bad = []
+    for path in paths:
+        text = code_span.sub("", path.read_text(encoding="utf-8"))
+        hits = [m for m in marks if m in text]
+        if hits:
+            bad.append((path, hits))
+    if bad:
+        print("FAIL mojibake outside code spans:")
+        for path, hits in bad:
+            print(f"  {path}  {len(hits)} distinct mark(s)")
+        print("     these files were probably rewritten through a shell text round-trip")
+        return 1
+    print(f"OK   {len(paths)} agent file(s) clean")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("trials-index", help="regenerate trials/INDEX.md").set_defaults(
         func=cmd_trials_index
+    )
+
+    sub.add_parser("memory-check", help="scan agent/*.md for encoding damage").set_defaults(
+        func=cmd_memory_check
     )
 
     p = sub.add_parser("check", help="validate a factor.csv against the rules")
