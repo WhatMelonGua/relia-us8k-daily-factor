@@ -9,6 +9,16 @@
     "t": 1.38,
     "days": 249
   },
+  "pairwise_magnitude": {
+    "ic": 0.02004,
+    "t": 1.94,
+    "days": 249
+  },
+  "multitask": {
+    "ic": 0.0132,
+    "t": 1.41,
+    "days": 249
+  },
   "pairs": 1005852,
   "features": [
     "r1",

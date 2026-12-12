@@ -175,9 +175,57 @@ def main() -> int:
     result_pair = rank_ic_of(pairwise, x, y, mask, test_idx)
     print(f"  pairwise logistic  2025: {result_pair}")
 
+    # ---- model C: magnitude-weighted pairwise.  The plain version lost 44% because
+    # "A beats B by 5%" and "by 0.01%" carry the same weight; scale each pair by |dy|.
+    magnitude = np.abs(y[times, idx_i] - y[times, idx_j]).astype(np.float32)
+    magnitude = magnitude / (magnitude.mean() + 1e-9)
+    torch.manual_seed(SEED)
+    weighted = nn.Linear(len(names), 1)
+    optimiser = torch.optim.Adam(weighted.parameters(), lr=LR)
+    for epoch in range(EPOCHS):
+        weighted.train()
+        order = rng.permutation(len(times))
+        for start in range(0, len(order), 8192):
+            chunk = order[start:start + 8192]
+            xi = torch.from_numpy(x[times[chunk], idx_i[chunk]])
+            xj = torch.from_numpy(x[times[chunk], idx_j[chunk]])
+            s = torch.from_numpy(lab[chunk])
+            m = torch.from_numpy(magnitude[chunk])
+            optimiser.zero_grad()
+            diff = (weighted(xi) - weighted(xj)).squeeze(-1)
+            loss = (-nn.functional.logsigmoid(s * diff) * m).mean()
+            loss.backward(); optimiser.step()
+    result_weighted = rank_ic_of(weighted, x, y, mask, test_idx)
+    print(f"  pairwise x magnitude 2025: {result_weighted}")
+
+    # ---- model D: multi-task, MSE keeps the magnitude, pairwise aligns the order
+    torch.manual_seed(SEED)
+    multi = nn.Linear(len(names), 1)
+    optimiser = torch.optim.Adam(multi.parameters(), lr=LR)
+    for epoch in range(EPOCHS):
+        multi.train()
+        order = rng.permutation(len(times))
+        for start in range(0, len(order), 4096):
+            chunk = order[start:start + 4096]
+            t_chunk = times[chunk]
+            xi = torch.from_numpy(x[t_chunk, idx_i[chunk]])
+            xj = torch.from_numpy(x[t_chunk, idx_j[chunk]])
+            s = torch.from_numpy(lab[chunk])
+            optimiser.zero_grad()
+            diff = (multi(xi) - multi(xj)).squeeze(-1)
+            rank_loss = -nn.functional.logsigmoid(s * diff).mean()
+            # pull the same samples toward their own returns
+            target_i = torch.from_numpy(y[t_chunk, idx_i[chunk]] * 100.0)
+            point_loss = nn.functional.mse_loss(multi(xi).squeeze(-1), target_i)
+            loss = point_loss + 0.3 * rank_loss
+            loss.backward(); optimiser.step()
+    result_multi = rank_ic_of(multi, x, y, mask, test_idx)
+    print(f"  multi-task MSE+pair 2025: {result_multi}")
+
     print("\n  reference (same 2025 window): 12-1 momentum ~0.028")
 
     out = {"pointwise": result_point, "pairwise": result_pair,
+           "pairwise_magnitude": result_weighted, "multitask": result_multi,
            "pairs": int(len(times)), "features": names}
     (HERE / "metrics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False,
                                                    default=float), encoding="utf-8")
