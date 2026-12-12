@@ -1,84 +1,107 @@
-# relia.us-8k
+# Build a factor from company filings — 12-1 momentum with a turnover conditioner
 
-把 499 家美国大公司的 **8-K 备案**变成日频因子，预测**次日板块内相对收益**。
-比赛：[Relia Studio — Build a factor from company filings](https://relia.ai/studio?challenge=e232a294-5ab6-4ac8-a301-e46101bbfe2f)。
+Submission for the Relia "Build a factor from company filings" challenge.
 
-> 给协作者与 AI agent：**先读 [`agent/MEMORY.md`](agent/MEMORY.md)**（记忆索引 / 路由表），
-> 再按它的路由去取规则、进度和踩过的坑。不要从代码读起。
+**The short version, stated up front:** we tested ten independent text signals built from the
+18,727 8-K filings and none of them survived out-of-sample validation across both training
+years. The shipped factor is therefore price-based: **12-1 momentum, a turnover conditioner
+(Lee & Swaminathan 2000), and a small heterogeneous ensemble** of 15 LightGBM members plus one
+ridge. The full argument, including every failed attempt with its numbers, is in
+[`docs/writeup.md`](docs/writeup.md).
 
-## 数据包
+| Period | Score (mean daily rank IC) | Stability (mean / sd) | Days above zero |
+|---|---|---|---|
+| 2024 (training) | **0.0320** | 0.171 | 61.5% |
+| 2025 (training) | **0.0270** | 0.121 | 58.2% |
+| 2026 (test) | scored by Relia after the deadline | | |
 
-`raw/` 不进版本库，从 HuggingFace 取：
-
-```bash
-huggingface-cli download relia-ai/us-8k-filings --repo-type dataset --local-dir raw
-```
-
-拿到后应该是：`filings_train.jsonl.gz`、`filings_test.jsonl.gz`、`companies.csv`、`score.py`、`README.md`。
-`raw/score.py` 是官方评分脚本，**一个字节都不要改**。
-
-## 环境
+## Rebuild `factor.csv`
 
 ```bash
-conda env create -f environment.yaml && conda activate relia-us8k
-# 或者任意 venv：
-python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+python -m src.cli labels --fetch          # prices -> next-day return labels (downloads once)
+RELEASE=1 python build_factor.py --period test --final
 ```
 
-## 一命令重建
+`build_factor.py` writes `output/factor.csv` with columns `date,ticker,value` for every trading
+day from 2026-01-02 to 2026-11-30. Drop `--period test --final` (and `RELEASE`) to rebuild the
+training-period factor into `output/factor_train.csv` instead.
+
+Validate the artifact against the submission rules in one command:
 
 ```bash
-python build_factor.py                 # 训练窗口 → output/factor_train.csv（研究用）
+python tasks.py check --factor output/factor.csv
 ```
 
-交付用的测试期产物（**整个项目只允许跑一次**）：
+## Environment
 
 ```bash
-RELEASE=1 python build_factor.py --period test --final     # → output/factor.csv
+pip install -r requirements.txt          # or: conda env create -f environment.yaml
 ```
 
-其余工具：
+`torch` is only needed for the FinBERT experiments, which do **not** contribute to the shipped
+factor; the factor itself needs `pandas`, `numpy`, `lightgbm`, `scikit-learn` and
+`scikit-learn`-adjacent nothing else. See `requirements.txt` for the CUDA wheel note.
+
+## What is deliberately not in this repository
+
+| Path | Why | How to get it |
+|---|---|---|
+| `raw/` | the official data pack, 18,727 filings | `huggingface-cli download relia-ai/us-8k-filings --repo-type dataset --local-dir raw` |
+| `data/` | prices and everything derived from them | rebuilt by the commands above; prices come from the Yahoo chart API and are cached on first use |
+
+Prices are **not** in the data pack — the brief expects each entrant to bring their own. Ours are
+Yahoo `adjclose`, which differ slightly from the official Tiingo series; the write-up says so.
+
+## What the factor is
+
+```
+factor(i, t) = 1.00 · z( 12-1 momentum )            close[t-21] / close[t-252] - 1
+             + 0.15 · z( -turnover )                 mean(volume, 21) / mean(volume, 252)
+             + 0.10 · z( heterogeneous ensemble )    15 LightGBM + 1 ridge, price features only
+```
+
+`z` is a per-day cross-sectional z-score. No sector demeaning: the scorer already subtracts the
+sector mean, and doing it twice would only throw information away.
+
+The ensemble follows a fixed rule that cannot see its own rows — 2024 is predicted by quarter
+folds, 2025 by a model fitted on 2024 alone, 2026 by one fitted on 2024+2025. **No label from
+2023 or earlier is ever used for fitting**, only inside feature windows such as the 252-session
+momentum lookback.
+
+## Reproducibility
 
 ```bash
-python -m src.cli labels        # 重建 data/processed/returns.csv（收益标签）
-python -m src.cli tone --split train test   # FinBERT 编码 → data/cache/finbert/（需要 GPU 与 torch）
-python -m src.score.evaluate    # 用官方 score.py 打分（分段 2024 / 2025，拒绝 2026）
-python tasks.py trials-index    # 重新生成 trials/INDEX.md
-python tasks.py check           # 校验一个 factor.csv 是否满足规则
-python tasks.py verify          # 重建并逐字节比对，确认代码没和产物漂移
-python tasks.py submission      # 打包 submission/
+python tasks.py verify       # rebuilds from configs/final.yaml and compares byte for byte
+python -m unittest discover -s tests -t .
 ```
 
-价格不在数据包里，`python build_factor.py --fetch` 会从 Yahoo 抓一次（缓存进 `data/cache/yahoo/`）。
-`tone` 是唯一需要 `torch` 的命令；模型权重会下到 `data/cache/models/finbert/`（不走 HuggingFace
-的 symlink 缓存，因为本机没有该特权），并把 revision 与哈希记进 `data/cache/MANIFEST.json`。
+The ensemble cache is deterministic: two full rebuilds produce the same SHA256. All LightGBM
+members run with fixed seeds, `deterministic=True` and `force_row_wise=True`.
 
-## 目录
+## Layout
 
-| 路径 | 放什么 |
-|---|---|
-| `raw/` | 官方数据包（只读） |
-| `src/preprocess/` | 预处理：日历、解析、价格、特征、标签 |
-| `src/model/` | 模型：拟合、预测、三层合成 |
-| `src/score/` | 评分：包官方 `score.py`、分段、拒绝 2026 |
-| `data/` | 派生数据（可重建，不进 git） |
-| `output/` | 产物：`factor.csv`、图、日志 |
-| `trials/` | 测试尝试账本（含失败的） |
-| `tests/` | 单元测试 |
-| `docs/` | 交付文档：write-up、提交清单 |
-| `agent/` | 项目记忆库：索引、状态、决策、事实、坑 |
-| `configs/` | `base.yaml`（实验）、`final.yaml`（冻结） |
+```
+src/preprocess/     session mapping (16:00 ET), filings, prices, labels, cache guards
+src/model/          factor layers: momentum, turnover, heterogeneous ensemble, news overlay
+src/score/          official scorer wrapper and trial reporting
+trials/             29 numbered experiments, each with run.py and a status.json conclusion
+agent/              working memory: rules, decisions (19 ADRs), pitfalls (28 entries)
+docs/writeup.md     the submission write-up
+configs/final.yaml  the submitted configuration
+```
 
-## 当前状态
+## Results that matter more than the score
 
-**phase-0 地基完成**：数据、价格、日历、收益、评分回路全通，`factor.csv` 可由一条命令逐字节重建。
-因子目前只有 C 层（稠密动量基线，252 日 IC 0.0255 是最强对照），**文本层 A/B 尚未开始**。
+The write-up leads with what failed, because that is the larger body of evidence:
 
-进度与下一步见 [`agent/STATE.md`](agent/STATE.md)。
+- the event-level text signal is **real** — text-only GBM reached IC 0.039 (t = 2.6) — but it
+  covers ~25 names a day, and breadth dilution (sqrt(21/494) ≈ 0.21) leaves 0.008 deployable;
+- **2025 was not a dead year**: momentum scored 0.0276/0.0234, dispersion was wider and event
+  reactions just as large, yet every event effect vanished. The instability is in the effect,
+  not in the year;
+- ten angles failed the same way: single-signal screens, event kernels, a learned GBM,
+  news × company-state grids, peer spillover, theme crowding, a 13-factor zoo with a GBM on top,
+  trajectory features, walk-forward with recency weighting, and a news-type × reaction matrix.
 
-## 诚实性
-
-- 2026-01-02 起的测试期由 [`src/guard.py`](src/guard.py) 在代码层拦住：默认抛 `LookaheadError`，
-  只有 `RELEASE=1` + `--final` 才放行，并写 [`docs/final_run.md`](docs/final_run.md)。
-- 用到的模型与外部数据集逐条申报（含预训练截止期）见 [`docs/writeup.md`](docs/writeup.md)。
-- 自评分用的是 Yahoo 复权价，与官方 Tiingo 会有小幅差异；本地数字只用于相对比较。
+See [`docs/writeup.md`](docs/writeup.md) for all of it with numbers, and
+[`agent/DECISIONS.md`](agent/DECISIONS.md) for the decision record.

@@ -1,5 +1,5 @@
 # 运行环境与目录忽略规则
-# Python: 见 environment.yaml / requirements.txt
+# Python 环境见 environment.yaml / requirements.txt
 
 # ---- 环境（体积大，且是本机专属）----
 .venv/
