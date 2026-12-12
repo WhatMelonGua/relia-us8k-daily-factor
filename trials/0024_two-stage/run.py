@@ -162,6 +162,7 @@ def main() -> int:
     y_in = {h: torch.from_numpy(targets[h][train_idx]) for h in HORIZONS}
 
     results = {}
+    models = {}
     for regime in ("frozen", "joint"):
         torch.manual_seed(0)
         model = TwoStage(len(names), len(HORIZONS))
@@ -191,6 +192,7 @@ def main() -> int:
         for label, indices in windows.items():
             results[f"{regime}_{label}"] = evaluate(model, x, targets, mask, dates, indices)
             print(f"  {regime:<7} {label}: {results[f'{regime}_{label}']}")
+        models[regime] = model
 
     # momentum on the same windows
     mom = (x[..., names.index("mom12_1")])
@@ -198,6 +200,38 @@ def main() -> int:
         results[f"momentum_{label}"] = rank_ic(mom[indices], targets[1][indices],
                                                mask[indices])
         print(f"  momentum {label}: {results[f'momentum_{label}']}")
+
+    # ---- blend the two-stage output with momentum, same windows, same out-of-time scheme
+    def centered(model_obj, indices):
+        model_obj.eval()
+        with torch.no_grad():
+            out, _ = model_obj(torch.from_numpy(x[indices]), torch.from_numpy(mask[indices]))
+        pred = out.numpy()
+        valid = mask[indices]
+        for t in range(pred.shape[0]):
+            if valid[t].sum() > 1:
+                pred[t][valid[t]] -= pred[t][valid[t]].mean()
+        return pred, valid
+
+    print("\n--- blend: (1-w) * momentum + w * two-stage (per-day z of each) ---")
+    for regime, model_obj in models.items():
+        for label, indices in windows.items():
+            pred, valid = centered(model_obj, indices)
+            base = mom[indices]
+            for weight in (0.0, 0.25, 0.5, 0.75, 1.0):
+                mixed = pred.copy()
+                for t in range(mixed.shape[0]):
+                    v = valid[t]
+                    if v.sum() < 100:
+                        continue
+                    a = pred[t][v]
+                    b = base[t][v]
+                    a = (a - a.mean()) / (a.std() + 1e-9)
+                    b = (b - b.mean()) / (b.std() + 1e-9)
+                    mixed[t][v] = (1 - weight) * b + weight * a
+                key = f"blend_{regime}_{label}_w{weight}"
+                results[key] = rank_ic(mixed, targets[1][indices], valid)
+                print(f"  {regime:<7} {label} w={weight:<5} IC {results[key]['ic']}")
 
     n_params = sum(p.numel() for p in TwoStage(len(names), len(HORIZONS)).parameters())
     print(f"\nparameters {n_params}, independent training days {len(train_idx)}, "
