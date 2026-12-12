@@ -1,0 +1,54 @@
+{
+  "ensemble": {
+    "2024": {
+      "in_sample": 0.0354,
+      "out_of_time": 0.01829
+    },
+    "2025": {
+      "in_sample": 0.03558,
+      "out_of_time": 0.02642
+    }
+  },
+  "factor": {
+    "2024": {
+      "in_sample": {
+        "score (mean daily rank IC)": 0.03422,
+        "stability (mean / st. dev. of daily IC)": 0.1805,
+        "share of days above zero": 0.62,
+        "turnover (0 never changes, 1 unrelated day to day)": 0.0098,
+        "days scored": 250,
+        "stocks per day": 489.7
+      },
+      "out_of_time": {
+        "score (mean daily rank IC)": 0.03333,
+        "stability (mean / st. dev. of daily IC)": 0.1757,
+        "share of days above zero": 0.616,
+        "turnover (0 never changes, 1 unrelated day to day)": 0.0102,
+        "days scored": 250,
+        "stocks per day": 489.7
+      }
+    },
+    "2025": {
+      "in_sample": {
+        "score (mean daily rank IC)": 0.02835,
+        "stability (mean / st. dev. of daily IC)": 0.1258,
+        "share of days above zero": 0.5823,
+        "turnover (0 never changes, 1 unrelated day to day)": 0.0088,
+        "days scored": 249,
+        "stocks per day": 493.3
+      },
+      "out_of_time": {
+        "score (mean daily rank IC)": 0.02707,
+        "stability (mean / st. dev. of daily IC)": 0.1208,
+        "share of days above zero": 0.5783,
+        "turnover (0 never changes, 1 unrelated day to day)": 0.0081,
+        "days scored": 249,
+        "stocks per day": 493.3
+      }
+    }
+  },
+  "inflation": {
+    "2024": 0.01711,
+    "2025": 0.009160000000000001
+  }
+}
