@@ -1,0 +1,18 @@
+{
+  "id": "0016",
+  "slug": "trajectory",
+  "date": "2026-12-12",
+  "status": "dropped",
+  "hypothesis": "「知识库」框架里唯一没测的部分：过去所有特征都是水平值（这次语气多负面、反应多大），而水平值逐年漂移——这正是前七个角度失败的方式。用截止日前的全部历史算「变化量」（这次语气 vs 自己过去 4 次的均值、披露间隔 vs 自己的节奏、条目是否变化），变化量相对自身历史，应当更平稳。",
+  "conclusion": "假设被推翻。变化量翻转得比水平值更厉害：tone_change +0.0281→−0.0003、polarity_change −0.0315→+0.0020、length_change +0.0086→−0.0018，全部反号。保持同号的（tone_trend、gap_days、gap_ratio、prior_filings_90d、item_changed）量级都在 0.009 以下、|t|<1.9，是噪声。零个特征通过闸门。有量级的仍是有量级的那两个水平值（p_neg 与 polarity），而它们已知受 item 类型污染、且只覆盖 25 只/天。结论：缺的不是聚合器（更强的头、记忆网络），是内容——轨迹里没有额外信息。",
+  "metrics": {
+    "tone_change_2024": 0.02812, "tone_change_2025": -0.00025,
+    "polarity_change_2024": -0.03149, "polarity_change_2025": 0.00199,
+    "length_change_2024": 0.00861, "length_change_2025": -0.00182,
+    "p_neg_level_2024": 0.02348, "p_neg_level_2025": 0.03145,
+    "polarity_level_2024": -0.0316, "polarity_level_2025": -0.02009,
+    "features_tested": 8, "features_passing_gate": 0
+  },
+  "merged_into": [],
+  "decisions": ["ADR-012"]
+}
