@@ -1,22 +1,26 @@
-# ---------------------------------------------------------------------------
-# DRAFT -- NOT FROZEN.  Do not run this against the test period.
+# 提交配置 —— 当前是「12-1 动量」单层。
 #
-# 最终配置在 phase-1 结束后冻结到这里，冻结前必须：
-#   1. 所有层都在 2024-2025 上验过（trials/ 有记录）
-#   2. agent/DECISIONS.md 追加一条"冻结 ADR"，写明权重与半衰期的选择依据
-#   3. `python tasks.py check` 通过
-#   4. 才允许 RELEASE=1 python build_factor.py --period test --final（只此一次）
-# ---------------------------------------------------------------------------
+# 依据（可追溯到 trial）：
+#   - 12-1 动量（lookback 252, skip 21）在 2024/2025 = 0.0317 / 0.0256，stability 0.166/0.114
+#   - skip 扫描是平滑单峰（0→0.0235, 10→0.0249, 21→0.0256, 31→0.0217, 42→0.0195），trial 0014
+#   - 这是经典 12-1 动量，不是调出来的尖刺
+#
+# ⚠️ 新闻覆盖层（ADR-009 原计划 λ=0.5）**暂未启用**：
+#   trial 0010/0012 里它的 2025 事件 IC 是 0.039，但搬到 src/model/news.py 之后只有 0.015（t=1.0），
+#   叠上去使 2024 从 0.0317 掉到 0.0297。这是**集成 bug**（不是结论被推翻）。
+#   修好之前不使用——见 ADR-010。
+#
+# 改动本文件 = 重新占用 2026 唯一一次运行的机会。改之前先写 ADR。
 
-name: final-DRAFT
+name: final
 description: >
-  占位。当前只有 C 层（稠密底仓）。A 层（慢新闻状态）与 B 层（事件增量）
-  在 phase-1 加入，见 agent/STATE.md。
+  12-1 动量单层。新闻覆盖层因生产实现未能复现 trial 信号而暂缓（ADR-010）。
 
 period: test
 
 layers:
   momentum:
     kind: momentum
-    lookback: 126
+    lookback: 252
+    skip: 21
     weight: 1.0

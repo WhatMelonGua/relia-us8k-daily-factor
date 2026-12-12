@@ -58,7 +58,13 @@ def build(period: str, cfg: dict, fetch: bool | None = None) -> pd.DataFrame:
     # Clip FIRST: no close after `end` may enter any layer.
     wide = wide.loc[wide.index <= end]
 
-    fac = factor_model.build(wide, cfg)
+    kinds = {spec.get("kind") for spec in (cfg.get("layers") or {}).values()}
+    if "news_overlay" in kinds:
+        from src.model import news  # noqa: PLC0415
+
+        news.build(period)
+
+    fac = factor_model.build(wide, cfg, period)
     fac = fac[(fac["date"] >= start) & (fac["date"] <= end)]
     return factor_model.finalise(fac)
 

@@ -1,0 +1,12 @@
+# 只含动量的对照配置（用于和生产管线里"含新闻层"的版本做同源比较）。
+# 这不是提交配置；提交用 configs/final.yaml。
+
+name: momentum-only
+period: test
+
+layers:
+  momentum:
+    kind: momentum
+    lookback: 252
+    skip: 21
+    weight: 1.0

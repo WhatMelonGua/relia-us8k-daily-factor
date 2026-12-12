@@ -44,6 +44,16 @@ def cmd_labels(args) -> int:
     return 0
 
 
+def cmd_news(args) -> int:
+    """Fit the news GBM and cache its per-filing scores."""
+    from src.model import news
+
+    for period in args.period:
+        print(f"=== news/{period} ===")
+        news.build(period, overwrite=args.overwrite)
+    return 0
+
+
 def cmd_evaluate(args) -> int:
     return evaluate.main(args.rest)
 
@@ -86,6 +96,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-fp16", dest="fp16", action="store_false")
     p.add_argument("--overwrite", action="store_true")
     p.set_defaults(func=cmd_tone)
+
+    p = sub.add_parser("news", help="fit the news GBM and cache its scores")
+    p.add_argument("--period", nargs="+", default=["train"], choices=["train", "test"])
+    p.add_argument("--overwrite", action="store_true")
+    p.set_defaults(func=cmd_news)
 
     p = sub.add_parser("evaluate", help="score a factor (passes the rest to src.score.evaluate)")
     p.add_argument("rest", nargs=argparse.REMAINDER)

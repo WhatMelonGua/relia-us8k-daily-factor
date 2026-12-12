@@ -31,24 +31,56 @@ def zscore_by_day(df: pd.DataFrame, col: str = "value") -> pd.DataFrame:
     return out.dropna(subset=[col])
 
 
-def momentum_layer(wide: pd.DataFrame, lookback: int) -> pd.DataFrame:
-    """Total return over the last ``lookback`` sessions, stamped on the decision date."""
-    past = wide.shift(lookback)
-    value = wide / past - 1.0
+def momentum_layer(wide: pd.DataFrame, lookback: int, skip: int = 0) -> pd.DataFrame:
+    """Total return from ``lookback`` sessions ago to ``skip`` sessions ago.
+
+    ``skip=21`` is 12-1 momentum: the most recent month is dropped.  It beat ``skip=0`` in
+    both training years and the skip sweep is a smooth peak at 21, not a spike (trial 0014).
+    """
+    if skip >= lookback:
+        raise ValueError(f"skip={skip} must be smaller than lookback={lookback}")
+    value = wide.shift(skip) / wide.shift(lookback) - 1.0
     long = value.stack().rename("value").reset_index()
     long.columns = ["date", "ticker", "value"]
     return long.dropna(subset=["value"]).reset_index(drop=True)
 
 
+def news_overlay_layer(period: str, universe: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Per-filing news score, zero-filled across the universe and centred there.
+
+    The centring has to happen on the full cross-section, not on the ~25 names that filed:
+    ``z`` over 25 rows and ``z`` over 494 rows (473 of them zero) put a completely different
+    meaning on the layer's weight.  All the lambda sweeps in trials 0010-0014 used the
+    full-grid version, so the production path must match it exactly.
+    """
+    from src.model import news  # noqa: PLC0415 - keeps torch out of the import graph
+
+    scores = news.load(period)[["date", "ticker", "value"]]
+    if universe is None:
+        return scores
+    frame = universe[["date", "ticker"]].drop_duplicates().merge(
+        scores, on=["date", "ticker"], how="left")
+    frame["value"] = frame["value"].fillna(0.0)
+    grouped = frame.groupby("date")["value"]
+    frame["value"] = ((frame["value"] - grouped.transform("mean")) /
+                      grouped.transform("std").replace(0, 1))
+    return frame.dropna(subset=["value"])
+
+
 def compose(
     layers: Mapping[str, pd.DataFrame],
     weights: Mapping[str, float],
+    pre_scored: set[str] | None = None,
 ) -> pd.DataFrame:
     """Weighted sum of z-scored layers on the (date, ticker) grid.
 
     A name missing from a layer simply does not contribute that layer -- so a sparse
     event layer tilts the names it knows about without dropping everybody else.
+
+    Layers listed in ``pre_scored`` are already centred on the full cross-section (they need
+    the universe to do it), so they are not centred again.
     """
+    pre_scored = pre_scored or set()
     if not layers:
         raise ValueError("compose() needs at least one layer")
     unknown = set(weights) - set(layers)
@@ -60,7 +92,7 @@ def compose(
         weight = float(weights.get(name, 1.0))
         if weight == 0.0:
             continue
-        part = zscore_by_day(frame)
+        part = frame if name in pre_scored else zscore_by_day(frame)
         part = part.assign(value=part["value"] * weight).rename(columns={"value": name})
         total = part if total is None else total.merge(part, on=["date", "ticker"], how="outer")
 
@@ -72,21 +104,29 @@ def compose(
     return total[["date", "ticker", "value"]].dropna().reset_index(drop=True)
 
 
-def build(wide: pd.DataFrame, cfg: Mapping) -> pd.DataFrame:
+def build(wide: pd.DataFrame, cfg: Mapping, period: str = "train",
+          universe: pd.DataFrame | None = None) -> pd.DataFrame:
     """Materialise every layer named in a config and compose them."""
     layers: dict[str, pd.DataFrame] = {}
     weights: dict[str, float] = {}
+    pre_scored: set[str] = set()
+    if universe is None:
+        universe = wide.stack().rename("v").reset_index()[["date", "ticker"]]
+
     for name, spec in (cfg.get("layers") or {}).items():
         kind = spec.get("kind")
         if kind == "momentum":
-            layers[name] = momentum_layer(wide, int(spec["lookback"]))
+            layers[name] = momentum_layer(wide, int(spec["lookback"]), int(spec.get("skip", 0)))
+        elif kind == "news_overlay":
+            layers[name] = news_overlay_layer(period, universe)
+            pre_scored.add(name)
         else:
             raise NotImplementedError(
-                f"layer {name!r} has kind {kind!r}.  Available today: 'momentum'. "
+                f"layer {name!r} has kind {kind!r}.  Available: 'momentum', 'news_overlay'. "
                 "Add the branch here when a trials/ result is promoted (ADR-005)."
             )
         weights[name] = float(spec.get("weight", 1.0))
-    return compose(layers, weights)
+    return compose(layers, weights, pre_scored=pre_scored)
 
 
 def finalise(factor: pd.DataFrame) -> pd.DataFrame:
