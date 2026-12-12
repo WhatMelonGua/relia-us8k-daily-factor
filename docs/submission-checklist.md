@@ -16,9 +16,11 @@
 ## 产物
 
 - [x] 一行命令能重建：`python build_factor.py`
-- [x] 能逐字节复现：`python tasks.py verify`
-- [ ] `output/factor.csv` 覆盖 **2026-01-02 → 2026-11-30 的每个交易日**
-- [ ] 每个交易日 **≥ 100 只**股票（我们做 ~494）
+- [x] 能逐字节复现：`python tasks.py verify`（对比 `configs/final.yaml`）
+- [x] **提交通道已验证**（用形状正确的合成 2026 文件跑 `tasks.py check` + `submission`）：
+      229 个 session 全覆盖、499 只/天、打包出 `factor.csv + src/ + configs/ + README`
+- [ ] `output/factor.csv` 覆盖 **2026-01-02 → 2026-11-30 的每个交易日**（待唯一一次运行）
+- [ ] 每个交易日 **≥ 100 只**股票（我们做 ~494；合成验证时是 499）
 - [ ] `factor.csv` 无 NaN、无重复 `(date, ticker)`、列名为 `date,ticker,value`
       （`python tasks.py check` 一条命令校验）
 

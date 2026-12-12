@@ -47,20 +47,24 @@
 
 无。信号体检第一轮已完成（trial 0006），结论见上。
 
-## 下一步（方案已定，见 ADR-009）
+## 下一步（方案已定，见 ADR-009 / ADR-011）
 
-**最终形态**：`factor = z(momentum_252) + 0.5 · z(gbm_news_overlay)`
-2024/2025 自评分 **0.02640 / 0.02473**，文本增量 **+0.0016**（约 6%）。
+**保底已完成**（2026-12-12）：`docs/writeup.md` 写成实稿、提交通道用合成 2026 文件验证通过
+（229 个 session、499 只/天、能打包）。**现在随时可交**：`configs/final.yaml` = 12-1 动量，
+自评分 0.0317 / 0.0256。
 
-1. **把两层写进 `src/model/factor.py`** 的 layer 分支（`momentum` 已有，需加 `news_overlay`），
-   并把 GBM 的拟合/预测封装成可复现的一步（`python -m src.cli fit-news`）。
-2. **冻结 `configs/final.yaml`**：λ=0.5、mom252、GBM 参数全部写死，并在 `DECISIONS.md` 追加冻结 ADR。
-3. **`python tasks.py verify` 逐字节复现**训练窗口产物。
-4. **唯一一次 2026 运行**：`RELEASE=1 python build_factor.py --period test --final`。
-   跑之前必须：`docs/final_run.md` 为空、ADR-009 已写、`tasks.py check` 通过。
-5. **写 write-up**：三句申报义务见 ADR-009；失败清单从 `trials/INDEX.md` 抄。
+**创新（进行中）**：唯一的已知增量是新闻覆盖层（+0.0015），但生产实现复现不出 trial 信号
+（0.015 vs 0.039，ADR-010）。下一步：
 
-⚠️ 2026 至今 **0 次**运行（正确状态）。这是不可逆的一步，跑之前要确认最终形态已冻结。
+1. **逐字段比对** `trials/0007_learned-model/features.py::build_events` 与
+   `src/model/news.py::event_table` 的产出（同一 accession 的 17 个特征是否逐一相等），
+   特别是 `reaction` 的来源（labels 的 ret_excess vs 从价格现算）和去重口径（12,680 vs 12,194）。
+2. 修好后重跑 trial 0012 的 λ 扫描，确认能复现 0.0311/0.0272。
+3. 能复现才恢复 `configs/final.yaml` 的两层结构；不能复现就保持单层并如实写。
+
+## 已知阻塞
+
+- 2026 **0 次**运行（正确状态）。跑之前：`docs/final_run.md` 为空、ADR 已写、`tasks.py check` 通过。
 
 ## 阻塞 / 待定
 
