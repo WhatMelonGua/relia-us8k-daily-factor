@@ -1,0 +1,21 @@
+# trial 0006 配置
+
+window: 2024-01-02 .. 2025-12-31（严格训练期）
+events: 12,689（2025-12-31 盘后那批映射到 2026-01-02，已剔除）
+
+度量三件套（每个信号都算）:
+  event_ic      只用当天有事件的股票，信号 vs 次日板块内超额收益的 rank IC
+                （min_events=8，报 t 统计量；|t|<2 视为噪声）
+  sparse        信号只落在事件名、其余填 0，跑官方 score.py
+  dense_{h}     事件信号按 h 个交易日半衰期衰减成每天都有值，跑官方 score.py
+                h ∈ {5, 63}
+  net_mom       dense_63 对 252 日动量做逐日横截面残差后再评分
+
+信号清单:
+  item:2.02 5.02 1.01 8.01 7.01 2.03 5.07 9.01-only 8-K/A
+  rare-negative（1.03/3.01/2.06/1.05/2.05/2.04 任一）
+  reaction（session s-1 的板块内超额收益 = 新闻在 s 当天造成的反应）
+  tone:p_neg / tone:p_neu / tone:polarity(p_pos - p_neg)
+  control:random（5 个种子取平均，用来标定噪声地板）
+
+对照基准: 252 日动量，dense IC = 0.02548（trial 0004）
