@@ -74,12 +74,19 @@ python -c "import pathlib,subprocess; ..."      # 见下：编码自查
 
 ```bash
 python -c "
+import re
 from pathlib import Path
-bad=[p for p in Path('.').rglob('*.md') if p.is_file() and any(m in p.read_text(encoding='utf-8') for m in ['\u9225','\u951b','\u6d93'])]
+code = re.compile(r'\`[^\`]*\`')          # 行内代码是文档，不是数据
+bad = []
+for p in Path('agent').rglob('*.md'):
+    text = code.sub('', p.read_text(encoding='utf-8'))
+    if any(m in text for m in ['\u9225', '\u951b', '\u6d93']):
+        bad.append(str(p))
 print('mojibake:', bad or 'none')"
 ```
 
-预期输出 `mojibake: none`。`PITFALLS.md` 里 P-18 有一条**故意保留的坏样本**，若它被算进来，说明检查写得太宽。
+预期输出 `mojibake: none`。注意它会先剥掉行内代码——`PITFALLS.md` 的 P-18 里有一条
+**故意保留的坏样本**（写在反引号里），如果不剥就会误报。**检查本身也要能通过自己的检查。**
 
 ## 6. 不要做的事
 
