@@ -59,12 +59,16 @@ def build(period: str, cfg: dict, fetch: bool | None = None) -> pd.DataFrame:
     wide = wide.loc[wide.index <= end]
 
     kinds = {spec.get("kind") for spec in (cfg.get("layers") or {}).values()}
+    volume = None
+    if "turnover" in kinds:
+        volume = (panel.pivot(index="date", columns="ticker", values="volume")
+                  .sort_index().reindex(index=wide.index, columns=wide.columns))
     if "news_overlay" in kinds:
         from src.model import news  # noqa: PLC0415
 
         news.build(period)
 
-    fac = factor_model.build(wide, cfg, period)
+    fac = factor_model.build(wide, cfg, period, volume=volume)
     fac = fac[(fac["date"] >= start) & (fac["date"] <= end)]
     return factor_model.finalise(fac)
 

@@ -45,6 +45,22 @@ def momentum_layer(wide: pd.DataFrame, lookback: int, skip: int = 0) -> pd.DataF
     return long.dropna(subset=["value"]).reset_index(drop=True)
 
 
+def turnover_layer(volume: pd.DataFrame, short: int = 21, long: int = 252) -> pd.DataFrame:
+    """Negative relative turnover: quiet names score high (Lee & Swaminathan 2000).
+
+    Momentum continues among low-turnover winners and reverses among high-turnover ones, so
+    dividing by recent activity is a conditioner rather than a standalone signal -- on its own
+    it scores only 0.0094 / 0.0050, but as ``mom + 0.15 * (-turnover)`` it lifts both training
+    years (trial 0026).  Negated so that "low turnover" is the positive direction.
+    """
+    ratio = (volume.rolling(short, min_periods=max(1, short - 6)).mean() /
+             volume.rolling(long, min_periods=max(1, long - 52)).mean())
+    value = -ratio
+    long_frame = value.stack().rename("value").reset_index()
+    long_frame.columns = ["date", "ticker", "value"]
+    return long_frame.dropna(subset=["value"]).reset_index(drop=True)
+
+
 def news_overlay_layer(period: str, universe: pd.DataFrame | None = None) -> pd.DataFrame:
     """Per-filing news score, zero-filled across the universe and centred there.
 
@@ -105,7 +121,8 @@ def compose(
 
 
 def build(wide: pd.DataFrame, cfg: Mapping, period: str = "train",
-          universe: pd.DataFrame | None = None) -> pd.DataFrame:
+          universe: pd.DataFrame | None = None,
+          volume: pd.DataFrame | None = None) -> pd.DataFrame:
     """Materialise every layer named in a config and compose them."""
     layers: dict[str, pd.DataFrame] = {}
     weights: dict[str, float] = {}
@@ -117,13 +134,19 @@ def build(wide: pd.DataFrame, cfg: Mapping, period: str = "train",
         kind = spec.get("kind")
         if kind == "momentum":
             layers[name] = momentum_layer(wide, int(spec["lookback"]), int(spec.get("skip", 0)))
+        elif kind == "turnover":
+            if volume is None:
+                raise ValueError(
+                    f"layer {name!r} needs volume; pass volume= to build() (build_factor.py does)")
+            layers[name] = turnover_layer(volume, int(spec.get("short", 21)),
+                                          int(spec.get("long", 252)))
         elif kind == "news_overlay":
             layers[name] = news_overlay_layer(period, universe)
             pre_scored.add(name)
         else:
             raise NotImplementedError(
-                f"layer {name!r} has kind {kind!r}.  Available: 'momentum', 'news_overlay'. "
-                "Add the branch here when a trials/ result is promoted (ADR-005)."
+                f"layer {name!r} has kind {kind!r}.  Available: 'momentum', 'turnover', "
+                "'news_overlay'.  Add the branch here when a trials/ result is promoted (ADR-005)."
             )
         weights[name] = float(spec.get("weight", 1.0))
     return compose(layers, weights, pre_scored=pre_scored)
