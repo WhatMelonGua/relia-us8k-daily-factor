@@ -1,0 +1,53 @@
+{
+  "n_events": 12203,
+  "n_sessions": 502,
+  "universe": 494,
+  "table": [
+    {
+      "window": 5,
+      "cells_with_filing": 0.2149,
+      "tickers_per_day_median": 93
+    },
+    {
+      "window": 10,
+      "cells_with_filing": 0.3799,
+      "tickers_per_day_median": 167
+    },
+    {
+      "window": 21,
+      "cells_with_filing": 0.6317,
+      "tickers_per_day_median": 297
+    },
+    {
+      "window": 42,
+      "cells_with_filing": 0.8719,
+      "tickers_per_day_median": 462
+    },
+    {
+      "window": 63,
+      "cells_with_filing": 0.9523,
+      "tickers_per_day_median": 490
+    },
+    {
+      "window": 90,
+      "cells_with_filing": 0.9566,
+      "tickers_per_day_median": 491
+    },
+    {
+      "window": 126,
+      "cells_with_filing": 0.9566,
+      "tickers_per_day_median": 491
+    },
+    {
+      "window": 189,
+      "cells_with_filing": 0.9566,
+      "tickers_per_day_median": 491
+    },
+    {
+      "window": 252,
+      "cells_with_filing": 0.9566,
+      "tickers_per_day_median": 491
+    }
+  ],
+  "verdict": "a 63-session lookback covers ~490/494 names -> news state is dense"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "0003",
+  "slug": "data-profile",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "先摸清数据：规模、条目分布、文本结构、时间分布，再决定怎么读文本。",
+  "conclusion": "8-K 本体几乎全是同一套 SEC 封面样板（12,688/12,691），真正信息在 EX-99 新闻稿；2.02 有 99% 带新闻稿、5.02 只有 42%。喂全篇给编码器是浪费算力。",
+  "metrics": {
+    "train_filings": 12691,
+    "test_filings": 6036,
+    "companies": 499,
+    "sectors": 11,
+    "train_chars_millions": 252.7,
+    "median_doc_chars": 5966,
+    "cover_page_share": 0.99976,
+    "item_202_exhibit_share": 0.99,
+    "item_502_exhibit_share": 0.42
+  },
+  "merged_into": [],
+  "decisions": []
+}

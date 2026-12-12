@@ -1,0 +1,53 @@
+{
+  "dense_ic": 0.01757,
+  "names_per_day": 494.2,
+  "table": [
+    {
+      "k": 494,
+      "share": 0.9996,
+      "ic": 0.01757,
+      "ratio": 1.0,
+      "sqrt_k_over_n": 1.0
+    },
+    {
+      "k": 247,
+      "share": 0.4998,
+      "ic": 0.01114,
+      "ratio": 0.634,
+      "sqrt_k_over_n": 0.707
+    },
+    {
+      "k": 100,
+      "share": 0.2024,
+      "ic": 0.00736,
+      "ratio": 0.419,
+      "sqrt_k_over_n": 0.45
+    },
+    {
+      "k": 50,
+      "share": 0.1012,
+      "ic": 0.00629,
+      "ratio": 0.358,
+      "sqrt_k_over_n": 0.318
+    },
+    {
+      "k": 21,
+      "share": 0.0425,
+      "ic": 0.004,
+      "ratio": 0.228,
+      "sqrt_k_over_n": 0.206
+    },
+    {
+      "k": 10,
+      "share": 0.0202,
+      "ic": 0.00266,
+      "ratio": 0.151,
+      "sqrt_k_over_n": 0.142
+    }
+  ],
+  "event_names_per_day_median": 21,
+  "ic_at_k21": 0.004,
+  "ratio_at_k21": 0.228,
+  "per_event_ic_needed_to_match_dense": 0.077,
+  "verdict": "IC scales like sqrt(k/N) as predicted. At k=21 (a typical day's event count) a sparse factor keeps only ~23% of a dense factor's IC, so each event would need ~4.4x the per-name accuracy to break even. Dense is the cheaper route."
+}

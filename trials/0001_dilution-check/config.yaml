@@ -1,0 +1,7 @@
+# trial 0001 配置
+
+factor: output/factor_train.csv      # stage-0 稠密基线（126 日动量，已逐日 z-score）
+returns: data/processed/returns.csv  # 2024-01-02 .. 2025-12-30，板块内超额
+ks: [494, 247, 100, 50, 21, 10]      # 每天保留的股票数
+seeds: 3                             # 每个 k 重复 3 次取平均
+zero_value: 0.0                      # 被剔除的股票置为 0（模拟"无新闻"）

@@ -1,0 +1,31 @@
+{
+  "train_filings": 12691,
+  "test_filings": 6036,
+  "train_tickers": 494,
+  "test_tickers": 499,
+  "companies": 499,
+  "sectors": 11,
+  "train_chars_millions": 252.7,
+  "test_chars_millions": 125.2,
+  "doc_char_cap": 30000,
+  "median_doc_chars": 5966,
+  "mean_doc_chars": 11068,
+  "median_8k_body_chars": 4558,
+  "bodies_with_form_8k": "12688/12691",
+  "docs_per_filing_median": 2,
+  "item_202_exhibit_share": 0.99,
+  "item_701_exhibit_share": 0.86,
+  "item_801_exhibit_share": 0.6,
+  "item_502_exhibit_share": 0.42,
+  "item_101_exhibit_share": 0.25,
+  "top_items": {
+    "9.01": 10149,
+    "2.02": 4146,
+    "8.01": 3228,
+    "7.01": 2947,
+    "5.02": 2496,
+    "1.01": 1231,
+    "5.07": 1016,
+    "2.03": 830
+  }
+}

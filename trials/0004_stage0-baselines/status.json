@@ -1,0 +1,19 @@
+{
+  "id": "0004",
+  "slug": "stage0-baselines",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "先建立与管线同源的稠密基线，作为所有文本层必须超过的对照。",
+  "conclusion": "252 日动量最强（IC 0.02548），超过 126 日的 0.01759。所以真正要打过的线是 0.0255，不是 0.018。旧的 21/63/126 基线数字出自有 bug 的一次性脚本，已作废。",
+  "metrics": {
+    "mom21_ic": -0.00843,
+    "mom63_ic": 0.00784,
+    "mom126_ic": 0.01759,
+    "mom252_ic": 0.02548,
+    "mom252_stability": 0.1229,
+    "mom252_turnover": 0.005
+  },
+  "merged_into": [],
+  "decisions": ["ADR-001", "ADR-007"],
+  "pipeline": "src/model/factor.py::momentum_layer"
+}

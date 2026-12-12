@@ -1,0 +1,16 @@
+{
+  "id": "0001",
+  "slug": "dilution-check",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "score.py 用全截面 rank 相关；因子若只在有新闻的股票上非零，IC 会按 sqrt(k/N) 衰减，稀疏事件因子因此吃亏。",
+  "conclusion": "确认。k=21（当日事件数的中位）时 IC 只剩稠密版的 0.228，与 sqrt(21/494)=0.206 吻合；要让稀疏事件因子打平 126 日动量，每个事件的信号精度得高约 4.4 倍。",
+  "metrics": {
+    "dense_ic_k494": 0.01757,
+    "ic_k21": 0.00400,
+    "ratio_k21": 0.228,
+    "sqrt_k_over_n_k21": 0.206
+  },
+  "merged_into": [],
+  "decisions": ["ADR-001"]
+}

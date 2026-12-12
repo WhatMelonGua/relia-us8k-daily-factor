@@ -1,0 +1,6 @@
+# trial 0002 配置
+
+split: train                                  # 只统计 2024-2025 的 session
+session_map: src/preprocess/calendar.py        # 16:00 ET cutoff（ADR-002）
+windows: [5, 10, 21, 42, 63, 90, 126, 189, 252]  # 交易日，滚动取"窗口内是否≥1份 filing"
+metric: 有≥1份 filing 的 (股票×日) 占比 + 当日覆盖股票数的中位

@@ -1,0 +1,7 @@
+# trial 0004 配置
+
+period: 2024-01-02 .. 2025-12-31
+prices: Yahoo adjclose（data/prices.parquet）
+pipeline: src/model/factor.py::momentum_layer + src/score/evaluate.py
+lookbacks: [21, 63, 126, 252]
+also: configs/base.yaml 就是 lookback=126 这一版，`python build_factor.py` 可复现

@@ -1,0 +1,35 @@
+{
+  "period": "2024-01-02 .. 2025-12-31",
+  "price_source": "Yahoo adjclose",
+  "table": [
+    {
+      "lookback": 21,
+      "ic": -0.00843,
+      "stability": -0.0488,
+      "share_positive": 0.4731,
+      "turnover": 0.065
+    },
+    {
+      "lookback": 63,
+      "ic": 0.00784,
+      "stability": 0.0401,
+      "share_positive": 0.5369,
+      "turnover": 0.0195
+    },
+    {
+      "lookback": 126,
+      "ic": 0.01759,
+      "stability": 0.0858,
+      "share_positive": 0.5729,
+      "turnover": 0.0102
+    },
+    {
+      "lookback": 252,
+      "ic": 0.02548,
+      "stability": 0.1229,
+      "share_positive": 0.5852,
+      "turnover": 0.005
+    }
+  ],
+  "verdict": "126-day momentum is the reference to beat: IC ~0.0176"
+}

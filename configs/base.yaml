@@ -1,0 +1,20 @@
+# stage-0：把"一命令重建"和评分回路钉死用的稠密基线。
+#
+# 它只有一个动量层，不是最终方案。它的作用：
+#   1. 证明 build_factor.py 全链路可跑；
+#   2. 给后面所有文本层一个必须超过的对照（IC 0.0183 on 2024-2025）。
+#
+# 正式实验请另建 configs/<name>.yaml，不要改这个。
+
+name: stage0-dense-momentum
+description: >
+  126 日动量作为 C 层（稠密底仓）。文本层 A/B 在 phase-1 加入，
+  见 agent/STATE.md 的下一步。
+
+period: train
+
+layers:
+  momentum:
+    kind: momentum
+    lookback: 126
+    weight: 1.0

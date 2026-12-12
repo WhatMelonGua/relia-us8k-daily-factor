@@ -1,0 +1,45 @@
+# 运行环境与目录忽略规则
+# Python: 见 environment.yaml / requirements.txt
+
+# ---- 环境（体积大，且是本机专属）----
+.venv/
+.uv-cache/
+.uv-python/
+.tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- 官方数据包：从 HuggingFace 下载，不进 git ----
+# huggingface-cli download relia-ai/us-8k-filings --repo-type dataset --local-dir raw
+raw/
+
+# ---- 派生数据：全部可由流水线重建 ----
+data/
+
+# ---- 输出：只跟踪提交产物，其余是中间/调试 ----
+output/*
+!output/factor.csv
+!output/.gitkeep
+output/baselines/
+output/scores/
+output/figures/
+output/logs/
+
+# ---- trials：记录（py/json/md/yaml）进 git，大产物不进 ----
+trials/**/*.parquet
+trials/**/*.csv
+trials/**/*.npy
+trials/**/*.npz
+trials/**/*.png
+trials/**/*.pdf
+
+# ---- 提交打包产物 ----
+submission/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,16 @@
+{
+  "id": "0002",
+  "slug": "news-window-coverage",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "只有约 21 只/天有事件，但把回看窗口拉长，新闻状态可以覆盖几乎全部 494 只 → 满足稠密要求。",
+  "conclusion": "确认。63 个交易日回看覆盖 95.2% 的 (股票×日) 单元格、中位 490/494 只；90 日以上饱和于 491。所以「稠密」可以完全由 filings 自己实现，不需要外部变量。",
+  "metrics": {
+    "window_63_tickers_per_day": 490,
+    "window_63_cell_coverage": 0.952,
+    "window_5_tickers_per_day": 93,
+    "universe": 494
+  },
+  "merged_into": [],
+  "decisions": ["ADR-001"]
+}

@@ -1,0 +1,12 @@
+# trial 0003 配置
+
+inputs:
+  - raw/filings_train.jsonl.gz
+  - raw/filings_test.jsonl.gz
+  - raw/companies.csv
+probes:
+  - trial_profile.py    规模、条目分布、文本长度、时间分布
+  - trial_sectors.py    板块分布、ticker 覆盖、sample 文本
+  - trial_text.py       各 item 类型的正文结构、样板页占比、证物覆盖率
+  - trial_sessions.py   16:00 ET session 映射下的事件密度
+outputs: agent/FACTS.md 的数字全部来自这里

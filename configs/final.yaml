@@ -1,0 +1,22 @@
+# ---------------------------------------------------------------------------
+# DRAFT -- NOT FROZEN.  Do not run this against the test period.
+#
+# 最终配置在 phase-1 结束后冻结到这里，冻结前必须：
+#   1. 所有层都在 2024-2025 上验过（trials/ 有记录）
+#   2. agent/DECISIONS.md 追加一条"冻结 ADR"，写明权重与半衰期的选择依据
+#   3. `python tasks.py check` 通过
+#   4. 才允许 RELEASE=1 python build_factor.py --period test --final（只此一次）
+# ---------------------------------------------------------------------------
+
+name: final-DRAFT
+description: >
+  占位。当前只有 C 层（稠密底仓）。A 层（慢新闻状态）与 B 层（事件增量）
+  在 phase-1 加入，见 agent/STATE.md。
+
+period: test
+
+layers:
+  momentum:
+    kind: momentum
+    lookback: 126
+    weight: 1.0
