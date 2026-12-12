@@ -1,0 +1,22 @@
+# trial 0008 配置
+
+state definitions (both, as requested)
+  price : z(12 月收益) − z(波动率) + z(回撤)       ← 对全员有定义，但与动量纠缠
+  text  : −z(历史 p_neg 均值) − 0.5·(历史困境条目)  ← 更贴"基本面"，但样本更稀
+
+lookbacks
+  price state window : 252 sessions，截止事件前 1 个 session
+  text state window  : 180 自然日，且只取事件前 STATE_GAP=7 个 session 之前的部分
+  distress items     : 1.03 破产 · 2.05 重组 · 2.06 减值 · 3.01 退市警告
+
+cut (分位点)
+  causal_cut : 每日横截面中位数的 120 日滚动中位数，再 shift(1)
+  为什么不用固定阈值 : 2024 固定中位数会把 2025 的 bad|strong 从 1,526 只切到 759 只，
+                      格子含义年际漂移，"两年是否重复"的检验失效
+
+car
+  horizons : 1, 3, 5, 10, 20 个 session 的累计板块内超额收益
+  SE       : 按天聚类（先按天取均值，再跨天算标准差 / sqrt(天数)）
+
+gate
+  至少 2 个格子：两年同号 且 两年 |t| > 2
