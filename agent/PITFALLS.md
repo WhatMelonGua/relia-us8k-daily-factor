@@ -139,3 +139,14 @@
   去动量后的随机地板是 0.0001。
 - **规避**：每次屏幕都跑 `control:random`（多个种子取平均）标定地板；
   单信号要求 **|t| ≥ 2 且 2024/2025 同号**才算过，否则一律当噪声。（trial 0006）
+
+## P-18 不要用 shell 的文本往返改含中文的文件
+
+- **症状**：`agent/STATE.md` 变成 `# STATE 鈥?褰撳墠鐘舵€?` 这种乱码，而且多行被合并成一行。
+- **原因**：`(Get-Content f -Raw) -replace ... | Set-Content f -Encoding utf8` 这条链路在
+  Windows PowerShell 里会把 UTF-8 当 ANSI 读、再按 UTF-8 写回——**双向都错**，中文必然毁。
+  （`-Raw` 与逐行两种写法都可能中招；只有纯 ASCII 文件能侥幸活下来。）
+- **规避**：改文件一律用 `edit` / `write` 工具，它们按 UTF-8 读写。
+  非要用 shell 批处理文本，就改用 Python（`Path.read_text(encoding='utf-8')`），别用 PowerShell 的管道。
+- **连带教训**：这类损坏**能提交进 git**，而且单测不会发现（注释乱码仍是合法 Python）。
+  发现后要用 `git log` 找最后一个好版本或直接重写，不要试图"修乱码"。
