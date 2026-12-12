@@ -1,0 +1,25 @@
+{
+  "id": "0009",
+  "slug": "structural",
+  "date": "2026-12-12",
+  "status": "dropped",
+  "hypothesis": "两个还没碰过的结构性角度：① 同板块外溢（A 的新闻通过相关性传到没有新闻的邻居 B，是唯一能修宽度的机制）；② 题材拥挤度（内容相似的 filing 扎堆时，预测力是否更强）。两者理论上都不依赖当年行情。",
+  "conclusion": "都不通过跨年闸门。外溢：文本极性 −0.0038(2024) → +0.0134(2025) 反号；价格反应 −0.0254(t=−2.45, 2024) → −0.0085(t=−0.72, 2025) 同号但 2025 不显著，本质仍是 1 日反转的传播。题材拥挤：极性 spread +0.075(2024) → −0.005(2025)，反应 spread +0.019 → −0.023，全部反号。附带发现：原始 embedding 余弦相似度中位 0.941（每份业绩稿都彼此相像），用 2024 均值中心化后降到 0.734，中心的差别本身就说明未中心化的相似度测的是「这是不是新闻稿」而不是「题材是否拥挤」。",
+  "metrics": {
+    "spillover_polarity_ic_2024": -0.00375,
+    "spillover_polarity_ic_2025": 0.01337,
+    "spillover_reaction_ic_2024": -0.02536,
+    "spillover_reaction_t_2024": -2.45,
+    "spillover_reaction_ic_2025": -0.0085,
+    "spillover_reaction_t_2025": -0.72,
+    "theme_spread_polarity_2024": 0.0748,
+    "theme_spread_polarity_2025": -0.005,
+    "theme_spread_reaction_2024": 0.0189,
+    "theme_spread_reaction_2025": -0.0226,
+    "heat_median_raw": 0.941,
+    "heat_median_centred": 0.734,
+    "angles_passing_gate": 0
+  },
+  "merged_into": [],
+  "decisions": ["ADR-002"]
+}

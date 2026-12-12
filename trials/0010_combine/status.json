@@ -1,0 +1,20 @@
+{
+  "id": "0010",
+  "slug": "combine",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "唯一两年都稳定的是动量；唯一有真实 2025 信号的是 GBM 事件分。把它们合成，量出新闻的诚实增量：factor = z(mom252) + λ·z(news)。判据：同一个 λ 必须同时改善两年。",
+  "conclusion": "λ ∈ [0.1, 1.0] 同时改善两年，方向一致，稳定性也一起上升——这是整个项目里唯一一个跨年同向为正的新闻效应。但增量只有 +0.0016（2024 +0.0001，2025 +0.0016），远低于事先定的 0.004 门槛。所以：新闻确实加了一点东西，但那点东西不足以改变「这个因子主要是动量」这个事实。最终取 λ=0.5。",
+  "metrics": {
+    "ic_pure_momentum_2024": 0.02628,
+    "ic_pure_momentum_2025": 0.02311,
+    "ic_lambda_0_5_2024": 0.0264,
+    "ic_lambda_0_5_2025": 0.02473,
+    "gain_on_weaker_year": 0.00162,
+    "best_lambda": 0.5,
+    "lambdas_improving_both_years": "0.1 - 1.0",
+    "pre_registered_threshold": 0.004
+  },
+  "merged_into": [],
+  "decisions": ["ADR-009"]
+}
