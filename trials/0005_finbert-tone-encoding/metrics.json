@@ -1,0 +1,46 @@
+{
+  "train": {
+    "filings": 12691,
+    "embedding_shape": [
+      12691,
+      768
+    ],
+    "window_chars": {
+      "median": 863,
+      "p10": 281,
+      "p90": 1200
+    },
+    "near_empty_windows": 54,
+    "kind_counts": {
+      "exhibit": 7761,
+      "body": 4930
+    },
+    "mean_probs": {
+      "p_pos": 0.325,
+      "p_neg": 0.106,
+      "p_neu": 0.569
+    }
+  },
+  "test": {
+    "filings": 6036,
+    "embedding_shape": [
+      6036,
+      768
+    ],
+    "window_chars": {
+      "median": 936,
+      "p10": 307,
+      "p90": 1200
+    },
+    "near_empty_windows": 18,
+    "kind_counts": {
+      "exhibit": 3719,
+      "body": 2317
+    },
+    "mean_probs": {
+      "p_pos": 0.3599,
+      "p_neg": 0.0846,
+      "p_neu": 0.5555
+    }
+  }
+}

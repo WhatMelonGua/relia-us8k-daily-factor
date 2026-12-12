@@ -21,6 +21,8 @@
 | **新闻窗口覆盖已实测**：63 日窗口覆盖 490/494 只 | `trials/0002`，ADR-001 |
 | 一命令重建通路（stage-0 稠密基线，逐字节可复现） | `python build_factor.py`，`python tasks.py verify` |
 | **0003 四个探针复现通过**：迁移后 4/4 exit 0，数字与 FACTS 逐项一致 | `trials/0003_data-profile/reproduce.md` |
+| **FinBERT 编码缓存**：18,727 份 → `p_pos/p_neg/p_neu` + 768d embedding，带 params/commit/sha256 | `trials/0005`，`data/cache/MANIFEST.json` |
+| 文本窗口抽取 + 38 个测试（封面页/缩写切分/合规段落/展品标题） | `src/preprocess/features/tone.py`, `tests/test_tone_text.py` |
 
 ## 已纠正的错误
 

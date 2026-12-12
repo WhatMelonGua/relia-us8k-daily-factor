@@ -41,6 +41,7 @@ RELEASE=1 python build_factor.py --period test --final     # → output/factor.c
 
 ```bash
 python -m src.cli labels        # 重建 data/processed/returns.csv（收益标签）
+python -m src.cli tone --split train test   # FinBERT 编码 → data/cache/finbert/（需要 GPU 与 torch）
 python -m src.score.evaluate    # 用官方 score.py 打分（分段 2024 / 2025，拒绝 2026）
 python tasks.py trials-index    # 重新生成 trials/INDEX.md
 python tasks.py check           # 校验一个 factor.csv 是否满足规则
@@ -49,6 +50,8 @@ python tasks.py submission      # 打包 submission/
 ```
 
 价格不在数据包里，`python build_factor.py --fetch` 会从 Yahoo 抓一次（缓存进 `data/cache/yahoo/`）。
+`tone` 是唯一需要 `torch` 的命令；模型权重会下到 `data/cache/models/finbert/`（不走 HuggingFace
+的 symlink 缓存，因为本机没有该特权），并把 revision 与哈希记进 `data/cache/MANIFEST.json`。
 
 ## 目录
 

@@ -48,6 +48,26 @@ def cmd_evaluate(args) -> int:
     return evaluate.main(args.rest)
 
 
+def cmd_tone(args) -> int:
+    """Extract windows and encode them with FinBERT, into data/cache/finbert/<split>/."""
+    from src.preprocess.features import tone
+
+    entries = {}
+    for split in args.split:
+        print(f"=== tone/{split} ===")
+        entries[split] = tone.build(
+            split,
+            limit=args.limit,
+            batch_size=args.batch,
+            device=args.device,
+            fp16=args.fp16,
+            overwrite=args.overwrite,
+        )
+    for split, entry in entries.items():
+        print(f"{split}: params_hash={entry['params_hash']} files={list(entry['files'])}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -56,6 +76,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--period", choices=sorted(labels.PERIODS), default="train")
     p.add_argument("--final", action="store_true")
     p.set_defaults(func=cmd_labels)
+
+    p = sub.add_parser("tone", help="encode filings with FinBERT into the feature cache")
+    p.add_argument("--split", nargs="+", default=["train"], choices=list(filings.SPLITS))
+    p.add_argument("--limit", type=int, default=None, help="only the first N filings (smoke test)")
+    p.add_argument("--batch", type=int, default=16)
+    p.add_argument("--device", default=None, choices=[None, "cuda", "cpu"])
+    p.add_argument("--fp16", dest="fp16", action="store_true", default=None)
+    p.add_argument("--no-fp16", dest="fp16", action="store_false")
+    p.add_argument("--overwrite", action="store_true")
+    p.set_defaults(func=cmd_tone)
 
     p = sub.add_parser("evaluate", help="score a factor (passes the rest to src.score.evaluate)")
     p.add_argument("rest", nargs=argparse.REMAINDER)

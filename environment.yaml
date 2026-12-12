@@ -6,8 +6,16 @@
 # actually built with -- uv, CPython 3.10.22):
 #
 #   python -m venv .venv
-#   .venv/Scripts/python -m pip install -r work/requirements.txt     # Windows
-#   .venv/bin/python     -m pip install -r work/requirements.txt     # POSIX
+#   .venv/Scripts/python -m pip install -r requirements.txt     # Windows
+#   .venv/bin/python     -m pip install -r requirements.txt     # POSIX
+#
+# torch note: PyPI serves the CPU build.  FinBERT on CPU is ~20x slower, so on a CUDA
+# machine install the matching wheel first, then the rest:
+#
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+#
+# Only `python -m src.cli tone` needs torch; prices, labels, calendars and the factor
+# builder run without it.
 #
 name: relia-us8k
 channels:
@@ -18,17 +26,31 @@ dependencies:
   - pip:
       - cloudpickle==3.1.3
       - colorama==0.4.6
+      - filelock==4.1.0
+      - fsspec==2026.9.0
+      - huggingface-hub==2.7.0
+      - jinja2==3.1.6
       - joblib==1.6.0
       - lightgbm==4.7.0
-      - narwhals==2.30.0
+      - mpmath==1.3.0
+      - networkx==3.4.2
       - numpy==2.2.6
+      - packaging==26.4
       - pandas==2.3.3
       - pyarrow==25.0.1
       - python-dateutil==3.0.0
       - pytz==2026.6
+      - pyyaml==6.0.4
+      - regex==2026.9.29
+      - safetensors==0.8.0
       - scikit-learn==1.7.2
       - scipy==1.15.3
       - six==1.17.0
+      - sympy==1.14.0
       - threadpoolctl==3.8.0
+      - tokenizers==0.23.3
+      - torch==2.14.1
       - tqdm==4.70.1
+      - transformers==5.20.2
+      - typing-extensions==4.16.0
       - tzdata==2026.6

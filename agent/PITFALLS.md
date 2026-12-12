@@ -82,3 +82,31 @@
 - **症状**："负面语气 → 后续下跌"这条在大票上 IC 接近 0。
 - **原因**：499 只都是大市值，信息吸收快。
 - **规避**：语气不要单独当方向信号；用来做**不确定性维度**（配合波动/换手）或与硬事件交互。
+
+## P-12 `p_neg` 的极端值被业绩公告系统性占据
+
+- **症状**：FinBERT 的 `p_neg` 最高的一批几乎全是 2.02 业绩公告，最低的全是并购公告；
+  看起来"分得很好"，但如果直接拿 `p_neg` 横截面排序，得到的其实是"这是不是一份业绩稿"。
+- **原因**：业绩新闻稿数字最密、下滑/亏损/减记词最多，`p_neg` 部分在度量
+  "提到了多少听起来负面的数字"，而不是"这条消息是好是坏"。
+- **规避**：语气信号**只能在 item 类型内部比较**，或与 item 哑变量交互。
+  直接横截面用会被 item 构成主导。（trial 0005 记录了这个观察）
+
+## P-13 新闻稿末尾的 safe harbor 段落会污染文本窗口
+
+- **症状**：`p_neg` 对明明不错的季度也很高，窗口里是 "This press release contains
+  forward-looking statements that anticipate..."。
+- **原因**：关键词过滤器收 `expect / anticipate / forecast`，而免责声明全是这些词。
+  修之前 9.7% 的窗口被污染。
+- **规避**：在第一个合规段落处截断；该段落之前不足 80 字符就判定整篇是免责声明并回退到别的文档。
+  修后 0.03%。（trial 0005）
+
+## P-14 HuggingFace 的缓存布局依赖 symlink，本机没有该特权
+
+- **症状**：`OSError: PermissionError at .../snapshots/.../dummy_file_src`，
+  即使目录明明可写。
+- **原因**：`huggingface_hub` 用 symlink 组织快照，创建 symlink 需要开发者模式/管理员权限
+  （WinError 1314）。
+- **规避**：不用 hub 缓存。`src/preprocess/features/tone.py::ensure_model_files` 用普通 HTTPS
+  把需要的 5 个文件下到 `data/cache/models/finbert/`，再以 `local_files_only=True` 加载，
+  并设 `HF_HUB_OFFLINE=1`。顺带把 revision 钉死、哈希进清单，正好满足"申报模型"的要求。

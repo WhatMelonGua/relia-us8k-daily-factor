@@ -1,0 +1,27 @@
+# trial 0005 配置
+
+model: ProsusAI/finbert
+revision: 0bc2ac10dda6          # 钉死，防止模型被悄悄换掉
+cache_version: 3
+
+window:
+  lead_sentences: 3            # 标题 + 头两句
+  max_keyword_sentences: 10    # 之后只收含数字/指引词的句子
+  max_chars: 1200
+  max_length: 256              # tokenizer 截断
+  pooling: mean                # embedding 用 mean-pool
+
+document: exhibit 优先（EX-99.1 > EX-99 > 其他），否则 8-K 正文
+  - 8-K 正文先剥封面样板与页尾签名
+  - 两种都先切掉 safe harbor 段落；若第一个合规段落之前不足 80 字符，判定整篇是样板 → 回退
+
+encode:
+  device: cuda (RTX 2050, 4GB)
+  fp16: true
+  batch: 32
+
+outputs:
+  - data/cache/finbert/{train,test}/index.parquet      accession/ticker/items/kind/text_len/preview
+  - data/cache/finbert/{train,test}/sentiment.parquet  p_pos/p_neg/p_neu
+  - data/cache/finbert/{train,test}/embeddings.npy     [N, 768] mean-pooled
+  - data/cache/MANIFEST.json                           params hash + git commit + sha256

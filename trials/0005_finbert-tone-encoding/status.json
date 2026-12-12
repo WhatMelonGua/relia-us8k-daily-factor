@@ -1,0 +1,22 @@
+{
+  "id": "0005",
+  "slug": "finbert-tone-encoding",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "ProsusAI/finbert（知识截止 ≤2019，合规）能读懂 8-K 新闻稿窗口，p_neg 能把明显坏消息和好消息分开；分开不了就别做文本路线了。",
+  "conclusion": "能分开。p_neg 最高的一批全是净销售下滑/大额 charge/GAAP 亏损的业绩公告，最低的全是并购/合资/监管批准。过程中修掉三个抽取缺陷：safe harbor 样板的污染从 9.7% 降到 0.03%、缩写误切、展品标题重复。但 p_neg 的极端值被 2.02 系统性占据，只能按 item 类型内部比较（P-12）。",
+  "metrics": {
+    "train_filings": 12691,
+    "test_filings": 6036,
+    "embedding_dims": 768,
+    "window_chars_median_train": 863,
+    "near_empty_train": 54,
+    "boilerplate_before_pct": 9.7,
+    "boilerplate_after_pct": 0.03,
+    "throughput_per_hour": 40000,
+    "mean_p_neg_train": 0.106,
+    "mean_p_neg_test": 0.085
+  },
+  "merged_into": ["src/preprocess/features/tone.py"],
+  "decisions": ["ADR-003"]
+}
