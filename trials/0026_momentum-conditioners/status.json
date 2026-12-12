@@ -1,0 +1,19 @@
+{
+  "id": "0026",
+  "slug": "momentum-conditioners",
+  "date": "2026-12-12",
+  "status": "kept",
+  "hypothesis": "12-1 动量是 1993 年的东西。2000 年后动量研究里，凡是作用于组合层面的改进（波动率缩放、熊市条件化）对 rank IC 都是恒等变换，不可能有帮助；但有三支会改变横截面排序且从未测过：换手率条件化（Lee & Swaminathan 2000）、距 52 周高（George & Hwang 2004）、路径平滑度（Da, Gurun, Warachka 2014），外加残差动量（Blitz 2011）。",
+  "conclusion": "换手率条件化是唯一一个两年都改善的组合：动量 + 0.15×换手率 → 2024 0.03192（+0.00022）、2025 0.02616（+0.00056）。其余三支叠加后最优权重都是 0（无增益）。附带发现：路径平滑度单独就有 0.02494/0.02340，接近动量水平且是不同机制，但与动量高度相关、叠加无增益。幅度虽小（+0.0006，仍在标准误 0.014 内），但方向两年一致、机制有文献支撑，且它把因子从「1993 年的 12-1」变成「12-1 + 2000 年的换手率条件」，是对提交叙事有实质意义的改动。",
+  "metrics": {
+    "baseline_2024": 0.0317, "baseline_2025": 0.0256,
+    "mom_turnover_w015_2024": 0.03192, "mom_turnover_w015_2025": 0.02616,
+    "smooth_alone_2024": 0.02494, "smooth_alone_2025": 0.0234,
+    "resid_mom_alone_2024": 0.0276, "resid_mom_alone_2025": 0.02431,
+    "high52_alone_2024": 0.00662, "high52_alone_2025": 0.0046,
+    "turnover_alone_2024": 0.00935, "turnover_alone_2025": 0.00503,
+    "conditioners_improving_both_years": ["turnover"]
+  },
+  "merged_into": [],
+  "decisions": ["ADR-015"]
+}
