@@ -1,0 +1,40 @@
+{
+  "features": [
+    "own_r1",
+    "own_r5",
+    "own_r21",
+    "own_r63",
+    "own_r126",
+    "own_r252",
+    "own_vol21",
+    "own_vol252",
+    "own_dist_high",
+    "own_vol_ratio"
+  ],
+  "rho_day": 0.245176892550257,
+  "rows": 370006,
+  "train_rows": 122418,
+  "n_eff_by_day_cluster": 3005.781751085816,
+  "preds": {
+    "pred_ridge": {
+      "ic": 0.02258,
+      "t": 1.9,
+      "days": 249
+    },
+    "pred_gbm": {
+      "ic": 0.02458,
+      "t": 2.11,
+      "days": 249
+    },
+    "pred_perm": {
+      "ic": -0.00596,
+      "t": -0.8,
+      "days": 249
+    },
+    "own_r252": {
+      "ic": 0.02306,
+      "t": 1.63,
+      "days": 249
+    }
+  }
+}
