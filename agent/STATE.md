@@ -20,6 +20,7 @@
 | **稀疏稀释已实测**：k=21 时 IC 只剩稠密的 0.228 倍（≈sqrt(k/N)） | `trials/0001`，ADR-001 / ADR-007 |
 | **新闻窗口覆盖已实测**：63 日窗口覆盖 490/494 只 | `trials/0002`，ADR-001 |
 | 一命令重建通路（stage-0 稠密基线，逐字节可复现） | `python build_factor.py`，`python tasks.py verify` |
+| **0003 四个探针复现通过**：迁移后 4/4 exit 0，数字与 FACTS 逐项一致 | `trials/0003_data-profile/reproduce.md` |
 
 ## 已纠正的错误
 
