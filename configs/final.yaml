@@ -34,3 +34,6 @@ layers:
     short: 21
     long: 252
     weight: 0.15
+  heterogeneous:
+    kind: heterogeneous
+    weight: 0.1

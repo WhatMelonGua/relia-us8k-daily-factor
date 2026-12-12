@@ -140,6 +140,11 @@ def build(wide: pd.DataFrame, cfg: Mapping, period: str = "train",
                     f"layer {name!r} needs volume; pass volume= to build() (build_factor.py does)")
             layers[name] = turnover_layer(volume, int(spec.get("short", 21)),
                                           int(spec.get("long", 252)))
+        elif kind == "heterogeneous":
+            from src.model import ensemble  # noqa: PLC0415 - keeps lightgbm out of the graph
+
+            ensemble.build(period)
+            layers[name] = ensemble.load(period)[["date", "ticker", "value"]]
         elif kind == "news_overlay":
             layers[name] = news_overlay_layer(period, universe)
             pre_scored.add(name)
