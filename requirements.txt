@@ -67,3 +67,6 @@ typer==0.29.1
 typing-extensions==4.16.0
 typing-inspection==4.0.5
 tzdata==2026.6
+
+# docs/build_deck.py only
+python-pptx==1.0.2
