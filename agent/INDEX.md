@@ -1,7 +1,9 @@
 # Agent Index — relia.us-8k
 
-> **给下一个会话的自己：先读完这 6 个文件，不要先从代码读起。**
-> 顺序：`INDEX.md`（本文件）→ **`RULES.md`（规则原文 + 每条在哪执行）** → `STATE.md`（下一步做什么）→ `DECISIONS.md`（已定的事别推翻）→ `PITFALLS.md`（已验证的坑）→ `FACTS.md`（数据事实）→ `../trials/INDEX.md`（试过什么、结果如何）。
+> **给下一个会话的自己：从 `agent/MEMORY.md`（记忆索引 / 路由表）开始，不要先从代码读起。**
+> 顺序：**`MEMORY.md`（索引，先看它）** → `RULES.md`（规则原文 + 每条在哪执行）→ `STATE.md`（下一步做什么）
+> → `DECISIONS.md`（已定的事别推翻）→ `PITFALLS.md`（已验证的坑）→ `FACTS.md`（数据事实）
+> → `../trials/INDEX.md`（试过什么、结果如何）。本文件是**项目导览**，讲清结构，不是任务入口。
 
 ## 一句话
 
@@ -34,7 +36,7 @@
 | `trials/` | 测试尝试工作台，出结论后并入 `src/` + `output/` | 我们 | ✓ |
 | `tests/` | 钉住 `src/` 的行为 | 我们 | ✓ |
 | `docs/` | 交付文档：write-up、提交清单 | 我们 | ✓ |
-| `agent/` | 本记忆库：`RULES` 规则原文 · `INDEX` 入口 · `STATE` 进度 · `DECISIONS` ADR · `FACTS` 事实 · `PITFALLS` 坑 | 我们 | ✓ |
+| `agent/` | 本记忆库：`MEMORY` 索引 · `RULES` 规则原文 · `INDEX` 导览 · `STATE` 进度 · `DECISIONS` ADR · `FACTS` 事实 · `PITFALLS` 坑 | 我们 | ✓ |
 | `configs/` | `base.yaml`（实验）、`final.yaml`（冻结） | 我们 | ✓ |
 
 ## 代码去哪儿（生命周期）

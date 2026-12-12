@@ -3,8 +3,8 @@
 把 499 家美国大公司的 **8-K 备案**变成日频因子，预测**次日板块内相对收益**。
 比赛：[Relia Studio — Build a factor from company filings](https://relia.ai/studio?challenge=e232a294-5ab6-4ac8-a301-e46101bbfe2f)。
 
-> 给协作者与 AI agent：**先读 [`agent/INDEX.md`](agent/INDEX.md)**，再读 `agent/STATE.md`。
-> 那里有当前进度、已定的方案和踩过的坑。不要从代码读起。
+> 给协作者与 AI agent：**先读 [`agent/MEMORY.md`](agent/MEMORY.md)**（记忆索引 / 路由表），
+> 再按它的路由去取规则、进度和踩过的坑。不要从代码读起。
 
 ## 数据包
 
