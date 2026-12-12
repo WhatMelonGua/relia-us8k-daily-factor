@@ -13,7 +13,11 @@ ridge. The full argument, including every failed attempt with its numbers, is in
 |---|---|---|---|
 | 2024 (training) | **0.0320** | 0.171 | 61.5% |
 | 2025 (training) | **0.0270** | 0.121 | 58.2% |
-| 2026 (test) | scored by Relia after the deadline | | |
+| 2026 (test, self-scored) | **0.0209** | 0.081 | 58.3% |
+
+The 2026 figure is our own measurement with Yahoo prices over 228 sessions (Relia scores with
+Tiingo, so theirs will differ slightly). The artifact was committed **before** any 2026 return
+was read and has not been touched since; `docs/final_run.md` records the single use.
 
 ## Rebuild `factor.csv`
 
